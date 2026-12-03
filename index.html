@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Backpack-Inator Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <!-- Papa Parse -->
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.2/papaparse.min.js"></script>
+
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <div class="header-content">
+
+            <div class="logo">🎒</div>
+
+            <div>
+                <h1>Backpack-Inator</h1>
+                <p>Health & Posture Analytics</p>
+            </div>
+
+        </div>
+
+        <span class="version">Version 1.1</span>
+
+    </header>
+
+    <main class="dashboard">
+
+        <!-- CSV UPLOAD -->
+        <section class="panel">
+
+            <h2>Import Backpack Data</h2>
+
+            <p class="description">
+                Upload the CSV file exported from your
+                Backpack-Inator to visualize recorded measurements.
+            </p>
+
+            <label for="csvFile" class="upload-area">
+
+                <div class="upload-icon">↑</div>
+
+                <strong>Select CSV File</strong>
+
+                <span>Tap to browse your files</span>
+
+                <small id="fileName">No file selected</small>
+
+            </label>
+
+            <input
+                type="file"
+                id="csvFile"
+                accept=".csv,text/csv"
+                hidden>
+
+            <p id="uploadStatus"
+               class="upload-status"
+               aria-live="polite">
+            </p>
+
+        </section>
+
+        <!-- ANALYTICS -->
+        <div id="analytics" hidden>
+
+            <!-- SECTION HEADING -->
+            <div class="section-heading">
+
+                <div>
+                    <h2>Weight Overview</h2>
+
+                    <p>
+                        Statistical analysis of recorded backpack data
+                    </p>
+                </div>
+
+                <!-- SESSION FILTER -->
+                <div class="filter-group">
+
+                    <label for="sessionFilter">
+                        Recording Session
+                    </label>
+
+                    <select id="sessionFilter">
+                        <option value="all">All Sessions</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- STATISTIC CARDS -->
+            <section class="stats-grid">
+
+                <article class="stat-card">
+
+                    <span>Average Weight</span>
+
+                    <strong id="averageWeight">--</strong>
+
+                    <small>Mean recorded weight</small>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span>Maximum Weight</span>
+
+                    <strong id="maximumWeight">--</strong>
+
+                    <small>Highest recorded measurement</small>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span>Minimum Weight</span>
+
+                    <strong id="minimumWeight">--</strong>
+
+                    <small>Lowest recorded measurement</small>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span>Standard Deviation</span>
+
+                    <strong id="standardDeviation">--</strong>
+
+                    <small>Variation in recorded weight</small>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span>Total Measurements</span>
+
+                    <strong id="totalMeasurements">--</strong>
+
+                    <small>Number of recorded samples</small>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span>Recorded Duration</span>
+
+                    <strong id="recordedDuration">--</strong>
+
+                    <small>Observed recording time</small>
+
+                </article>
+
+            </section>
+
+            <!-- GRAPHS -->
+            <section class="charts-grid">
+
+                <!-- WEIGHT OVER TIME -->
+                <article class="panel">
+
+                    <h2>Weight Over Time</h2>
+
+                    <p class="description">
+                        Backpack weight throughout the recording period.
+                    </p>
+
+                    <div class="chart-container">
+
+                        <canvas id="weightChart"></canvas>
+
+                    </div>
+
+                </article>
+
+                <!-- WEIGHT DISTRIBUTION -->
+                <article class="panel">
+
+                    <h2>Weight Distribution</h2>
+
+                    <p class="description">
+                        Frequency of measurements across weight ranges.
+                    </p>
+
+                    <div class="chart-container">
+
+                        <canvas id="distributionChart"></canvas>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- MEASUREMENTS TABLE -->
+            <section class="panel">
+
+                <h2>Recorded Measurements</h2>
+
+                <p class="description">
+                    Individual weight measurements exported
+                    from the Backpack-Inator.
+                </p>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>#</th>
+                                <th>Session</th>
+                                <th>Elapsed Time</th>
+                                <th>Weight (lbs)</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="measurementsTable"></tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- PAGINATION -->
+                <div class="pagination">
+
+                    <button id="previousPage">
+                        Previous
+                    </button>
+
+                    <span id="pageInfo">
+                        Page 1 of 1
+                    </span>
+
+                    <button id="nextPage">
+                        Next
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- EMPTY STATE -->
+        <section id="emptyState" class="panel empty-state">
+
+            <div class="empty-icon">📊</div>
+
+            <h2>No Data Available</h2>
+
+            <p>
+                Upload a CSV file to begin analyzing
+                your backpack measurements.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>
+            Backpack-Inator | Smart Backpack Monitoring System
+        </p>
+
+        <p>
+            Your data is processed locally on your device.
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
