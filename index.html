@@ -3,13 +3,17 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>Backpack-Inator Dashboard</title>
 
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css">
 
     <!-- Chart.js -->
@@ -18,170 +22,479 @@
     <!-- Papa Parse -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.2/papaparse.min.js"></script>
 
+    <!-- Dashboard JavaScript -->
     <script src="app.js" defer></script>
+
+    <!-- Bluetooth JavaScript -->
+    <script src="bluetooth.js" defer></script>
+
 </head>
 
 <body>
 
-    <!-- HEADER -->
+    <!-- =================================================
+         HEADER
+    ================================================== -->
+
     <header class="header">
 
         <div class="header-content">
 
-            <div class="logo">🎒</div>
-
             <div>
                 <h1>Backpack-Inator</h1>
-                <p>Health & Posture Analytics</p>
+
+                <p>Weight Analytics Dashboard</p>
             </div>
+
+            <span class="version">v1.2</span>
 
         </div>
 
-        <span class="version">Version 1.1</span>
-
     </header>
+
 
     <main class="dashboard">
 
-        <!-- CSV UPLOAD -->
+        <!-- =============================================
+             BLUETOOTH CONNECTION
+        ============================================== -->
+
         <section class="panel">
 
-            <h2>Import Backpack Data</h2>
+            <div class="section-heading">
 
-            <p class="description">
-                Upload the CSV file exported from your
-                Backpack-Inator to visualize recorded measurements.
+                <div>
+
+                    <h2>Bluetooth Connection</h2>
+
+                    <p class="section-description">
+                        Retrieve recorded weight measurements
+                        directly from your Backpack-Inator.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="ble-connection-card">
+
+                <!-- Device Information -->
+
+                <div class="ble-device-info">
+
+                    <div class="ble-device-icon">
+
+                        <svg
+                            width="28"
+                            height="28"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="m7 7 10 10-5 5V2l5 5L7 17"/>
+                        </svg>
+
+                    </div>
+
+                    <div>
+
+                        <h3>Backpack-Inator</h3>
+
+                        <p id="bleStatus" class="ble-status">
+                            Disconnected
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Bluetooth Buttons -->
+
+                <div class="ble-actions">
+
+                    <button
+                        id="bleConnect"
+                        class="ble-button ble-primary"
+                    >
+                        Connect to Backpack
+                    </button>
+
+                    <button
+                        id="bleDisconnect"
+                        class="ble-button ble-secondary"
+                        disabled
+                    >
+                        Disconnect
+                    </button>
+
+                    <button
+                        id="bleRetrieve"
+                        class="ble-button ble-primary"
+                        disabled
+                    >
+                        Retrieve Recorded Data
+                    </button>
+
+                    <button
+                        id="bleDownload"
+                        class="ble-button ble-secondary"
+                        disabled
+                    >
+                        Download CSV
+                    </button>
+
+                </div>
+
+                <!-- Transfer Statistics -->
+
+                <div class="ble-transfer-stats">
+
+                    <div>
+
+                        <span>Bytes Received</span>
+
+                        <strong id="bleBytes">0</strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Packets Received</span>
+
+                        <strong id="blePackets">0</strong>
+
+                    </div>
+
+                </div>
+
+                <p class="ble-help">
+
+                    Stop recording on the backpack before
+                    retrieving measurements. Use Bluefy on
+                    iPhone or Chrome on Android.
+
+                </p>
+
+            </div>
+
+            <!-- Bluetooth Debug Console -->
+
+            <details class="ble-debug">
+
+                <summary>Bluetooth Debug Console</summary>
+
+                <pre id="bleLog"></pre>
+
+                <button
+                    id="bleClearLog"
+                    class="ble-button ble-secondary"
+                >
+                    Clear Log
+                </button>
+
+            </details>
+
+        </section>
+
+
+        <!-- =============================================
+             MANUAL CSV UPLOAD
+        ============================================== -->
+
+        <section class="panel">
+
+            <h2>Import Recorded Data</h2>
+
+            <p class="section-description">
+
+                Alternatively, upload a CSV file containing
+                recorded weight measurements from the
+                Backpack-Inator.
+
             </p>
 
             <label for="csvFile" class="upload-area">
 
-                <div class="upload-icon">↑</div>
+                <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
 
-                <strong>Select CSV File</strong>
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
 
-                <span>Tap to browse your files</span>
+                    <polyline points="17 8 12 3 7 8"/>
 
-                <small id="fileName">No file selected</small>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+
+                </svg>
+
+                <strong>Choose CSV File</strong>
+
+                <span id="fileName">
+                    No file selected
+                </span>
+
+                <input
+                    type="file"
+                    id="csvFile"
+                    accept=".csv,text/csv"
+                    hidden
+                >
 
             </label>
 
-            <input
-                type="file"
-                id="csvFile"
-                accept=".csv,text/csv"
-                hidden>
+            <p
+                id="uploadStatus"
+                class="upload-status"
+                role="status"
+            ></p>
 
-            <p id="uploadStatus"
-               class="upload-status"
-               aria-live="polite">
+        </section>
+
+
+        <!-- =============================================
+             EMPTY STATE
+        ============================================== -->
+
+        <section id="emptyState" class="panel empty-state">
+
+            <svg
+                width="56"
+                height="56"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+
+                <path d="M3 3v18h18"/>
+
+                <path d="m7 14 4-4 4 4 6-6"/>
+
+            </svg>
+
+            <h2>No Recorded Data</h2>
+
+            <p>
+
+                Connect to your Backpack-Inator or upload
+                a CSV file to visualize recorded weight
+                measurements.
+
             </p>
 
         </section>
 
-        <!-- ANALYTICS -->
+
+        <!-- =============================================
+             ANALYTICS DASHBOARD
+        ============================================== -->
+
         <div id="analytics" hidden>
 
-            <!-- SECTION HEADING -->
-            <div class="section-heading">
 
-                <div>
-                    <h2>Weight Overview</h2>
+            <!-- =========================================
+                 WEIGHT STATISTICS
+            ========================================== -->
 
-                    <p>
-                        Statistical analysis of recorded backpack data
-                    </p>
+            <section class="panel">
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <h2>Weight Statistics</h2>
+
+                        <p class="section-description">
+
+                            Summary of recorded backpack
+                            weight measurements.
+
+                        </p>
+
+                    </div>
+
+                    <!-- Session Filter -->
+
+                    <div class="filter-group">
+
+                        <label for="sessionFilter">
+                            Recording Session
+                        </label>
+
+                        <select id="sessionFilter">
+
+                            <option value="all">
+                                All Sessions
+                            </option>
+
+                        </select>
+
+                    </div>
+
                 </div>
 
-                <!-- SESSION FILTER -->
-                <div class="filter-group">
+                <div class="stats-grid">
 
-                    <label for="sessionFilter">
-                        Recording Session
-                    </label>
+                    <!-- Average Weight -->
 
-                    <select id="sessionFilter">
-                        <option value="all">All Sessions</option>
-                    </select>
+                    <div class="stat-card">
+
+                        <span class="stat-label">
+                            Average Weight
+                        </span>
+
+                        <strong
+                            id="averageWeight"
+                            class="stat-value"
+                        >
+                            --
+                        </strong>
+
+                        <span class="stat-unit">
+                            lbs
+                        </span>
+
+                    </div>
+
+                    <!-- Maximum Weight -->
+
+                    <div class="stat-card">
+
+                        <span class="stat-label">
+                            Maximum Weight
+                        </span>
+
+                        <strong
+                            id="maximumWeight"
+                            class="stat-value"
+                        >
+                            --
+                        </strong>
+
+                        <span class="stat-unit">
+                            lbs
+                        </span>
+
+                    </div>
+
+                    <!-- Minimum Weight -->
+
+                    <div class="stat-card">
+
+                        <span class="stat-label">
+                            Minimum Weight
+                        </span>
+
+                        <strong
+                            id="minimumWeight"
+                            class="stat-value"
+                        >
+                            --
+                        </strong>
+
+                        <span class="stat-unit">
+                            lbs
+                        </span>
+
+                    </div>
+
+                    <!-- Standard Deviation -->
+
+                    <div class="stat-card">
+
+                        <span class="stat-label">
+                            Standard Deviation
+                        </span>
+
+                        <strong
+                            id="standardDeviation"
+                            class="stat-value"
+                        >
+                            --
+                        </strong>
+
+                        <span class="stat-unit">
+                            lbs
+                        </span>
+
+                    </div>
+
+                    <!-- Total Measurements -->
+
+                    <div class="stat-card">
+
+                        <span class="stat-label">
+                            Total Measurements
+                        </span>
+
+                        <strong
+                            id="totalMeasurements"
+                            class="stat-value"
+                        >
+                            --
+                        </strong>
+
+                        <span class="stat-unit">
+                            samples
+                        </span>
+
+                    </div>
+
+                    <!-- Recorded Duration -->
+
+                    <div class="stat-card">
+
+                        <span class="stat-label">
+                            Recorded Duration
+                        </span>
+
+                        <strong
+                            id="recordedDuration"
+                            class="stat-value"
+                        >
+                            --
+                        </strong>
+
+                        <span class="stat-unit">
+                            observed recording time
+                        </span>
+
+                    </div>
 
                 </div>
-
-            </div>
-
-            <!-- STATISTIC CARDS -->
-            <section class="stats-grid">
-
-                <article class="stat-card">
-
-                    <span>Average Weight</span>
-
-                    <strong id="averageWeight">--</strong>
-
-                    <small>Mean recorded weight</small>
-
-                </article>
-
-                <article class="stat-card">
-
-                    <span>Maximum Weight</span>
-
-                    <strong id="maximumWeight">--</strong>
-
-                    <small>Highest recorded measurement</small>
-
-                </article>
-
-                <article class="stat-card">
-
-                    <span>Minimum Weight</span>
-
-                    <strong id="minimumWeight">--</strong>
-
-                    <small>Lowest recorded measurement</small>
-
-                </article>
-
-                <article class="stat-card">
-
-                    <span>Standard Deviation</span>
-
-                    <strong id="standardDeviation">--</strong>
-
-                    <small>Variation in recorded weight</small>
-
-                </article>
-
-                <article class="stat-card">
-
-                    <span>Total Measurements</span>
-
-                    <strong id="totalMeasurements">--</strong>
-
-                    <small>Number of recorded samples</small>
-
-                </article>
-
-                <article class="stat-card">
-
-                    <span>Recorded Duration</span>
-
-                    <strong id="recordedDuration">--</strong>
-
-                    <small>Observed recording time</small>
-
-                </article>
 
             </section>
 
-            <!-- GRAPHS -->
-            <section class="charts-grid">
 
-                <!-- WEIGHT OVER TIME -->
-                <article class="panel">
+            <!-- =========================================
+                 GRAPHS
+            ========================================== -->
+
+            <div class="charts-grid">
+
+                <!-- Weight Over Time -->
+
+                <section class="panel">
 
                     <h2>Weight Over Time</h2>
 
-                    <p class="description">
-                        Backpack weight throughout the recording period.
+                    <p class="section-description">
+
+                        Recorded backpack weight throughout
+                        the selected recording sessions.
+
                     </p>
 
                     <div class="chart-container">
@@ -190,15 +503,19 @@
 
                     </div>
 
-                </article>
+                </section>
 
-                <!-- WEIGHT DISTRIBUTION -->
-                <article class="panel">
+                <!-- Weight Distribution -->
+
+                <section class="panel">
 
                     <h2>Weight Distribution</h2>
 
-                    <p class="description">
-                        Frequency of measurements across weight ranges.
+                    <p class="section-description">
+
+                        Frequency of recorded measurements
+                        across different weight ranges.
+
                     </p>
 
                     <div class="chart-container">
@@ -207,45 +524,62 @@
 
                     </div>
 
-                </article>
+                </section>
 
-            </section>
+            </div>
 
-            <!-- MEASUREMENTS TABLE -->
+
+            <!-- =========================================
+                 RAW MEASUREMENTS TABLE
+            ========================================== -->
+
             <section class="panel">
 
                 <h2>Recorded Measurements</h2>
 
-                <p class="description">
-                    Individual weight measurements exported
-                    from the Backpack-Inator.
+                <p class="section-description">
+
+                    Individual weight measurements recorded
+                    by the Backpack-Inator.
+
                 </p>
 
-                <div class="table-wrapper">
+                <div class="table-container">
 
                     <table>
 
                         <thead>
 
                             <tr>
+
                                 <th>#</th>
+
                                 <th>Session</th>
+
                                 <th>Elapsed Time</th>
+
                                 <th>Weight (lbs)</th>
+
                             </tr>
 
                         </thead>
 
-                        <tbody id="measurementsTable"></tbody>
+                        <tbody id="measurementsTable">
+
+                        </tbody>
 
                     </table>
 
                 </div>
 
-                <!-- PAGINATION -->
+                <!-- Pagination -->
+
                 <div class="pagination">
 
-                    <button id="previousPage">
+                    <button
+                        id="previousPage"
+                        disabled
+                    >
                         Previous
                     </button>
 
@@ -253,7 +587,10 @@
                         Page 1 of 1
                     </span>
 
-                    <button id="nextPage">
+                    <button
+                        id="nextPage"
+                        disabled
+                    >
                         Next
                     </button>
 
@@ -263,31 +600,25 @@
 
         </div>
 
-        <!-- EMPTY STATE -->
-        <section id="emptyState" class="panel empty-state">
-
-            <div class="empty-icon">📊</div>
-
-            <h2>No Data Available</h2>
-
-            <p>
-                Upload a CSV file to begin analyzing
-                your backpack measurements.
-            </p>
-
-        </section>
-
     </main>
 
-    <!-- FOOTER -->
-    <footer>
+
+    <!-- =================================================
+         FOOTER
+    ================================================== -->
+
+    <footer class="footer">
 
         <p>
-            Backpack-Inator | Smart Backpack Monitoring System
+            Backpack-Inator &copy; 2026
         </p>
 
         <p>
-            Your data is processed locally on your device.
+
+            All measurements are processed locally
+            on your device. No recorded data is
+            uploaded to a server.
+
         </p>
 
     </footer>

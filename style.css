@@ -520,3 +520,195 @@ footer p {
         padding: 10px 12px;
     }
 }
+
+
+/* =========================================================
+   BLUETOOTH CONNECTION
+========================================================= */
+
+.ble-connection-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    background: #f8fafc;
+}
+
+.ble-device-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ble-device-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.ble-device-info h3 {
+    margin: 0 0 5px;
+    color: #172b4d;
+    font-size: 17px;
+}
+
+.ble-status {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+.ble-status.success {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.ble-status.error {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+/* BUTTONS */
+
+.ble-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ble-button {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 13px 16px;
+    min-height: 44px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.ble-primary {
+    background: #172b4d;
+    color: white;
+}
+
+.ble-primary:hover:not(:disabled) {
+    background: #243e63;
+}
+
+.ble-secondary {
+    background: white;
+    color: #172b4d;
+    border-color: #cbd5e1;
+}
+
+.ble-secondary:hover:not(:disabled) {
+    background: #e2e8f0;
+}
+
+.ble-button:disabled {
+    background: #e2e8f0;
+    border-color: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+/* TRANSFER STATISTICS */
+
+.ble-transfer-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.ble-transfer-stats > div {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.ble-transfer-stats span {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.ble-transfer-stats strong {
+    display: block;
+    color: #172b4d;
+    font-size: 25px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ble-help {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 18px 0 0;
+}
+
+/* DEBUG CONSOLE */
+
+.ble-debug {
+    margin-top: 20px;
+}
+
+.ble-debug summary {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px 0;
+}
+
+#bleLog {
+    background: #0f172a;
+    color: #86efac;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    min-height: 120px;
+    max-height: 280px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#bleClearLog {
+    font-size: 12px;
+    padding: 8px 14px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .ble-connection-card {
+        padding: 16px;
+    }
+
+    .ble-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .ble-transfer-stats strong {
+        font-size: 22px;
+    }
+
+    .ble-device-info {
+        gap: 12px;
+    }
+}
