@@ -712,3 +712,6 @@ footer p {
         gap: 12px;
     }
 }
+
+.over-limit { background: #fee2e2 !important; color: #991b1b !important; font-weight: 700; }
+#profileName { overflow-wrap: anywhere; }

@@ -20,6 +20,8 @@ const MAX_HISTOGRAM_BINS = 30;
 // ==========================================
 
 let measurements = [];
+let profile = {};
+let pressureChart = null;
 let filteredMeasurements = [];
 
 let weightChart = null;
@@ -102,7 +104,7 @@ function handleCSVUpload(event) {
 
     Papa.parse(file, {
 
-        header: true,
+        header: false,
 
         skipEmptyLines: "greedy",
 
@@ -148,35 +150,25 @@ function handleCSVUpload(event) {
 
 function processCSV(results) {
 
-    const requiredColumns = [
-        "elapsed_ms",
-        "weight_lbs"
-    ];
-
-    const availableColumns = results.meta.fields || [];
-
-    const validColumns = requiredColumns.every(
-        column => availableColumns.includes(column)
-    );
-
-    if (!validColumns) {
-
-        showError(
-            "Invalid CSV format. Expected columns: " +
-            "elapsed_ms, weight_lbs"
-        );
-
-        return;
-    }
-
+    profile = {};
     if (results.errors.some(error => error.type === "Quotes")) {
-
-        showError(
-            "The CSV contains malformed quoted fields."
-        );
-
-        return;
+        showError("Malformed CSV data."); return false;
     }
+    const rows = results.data.map(row => row.map(v => String(v ?? "").trim()));
+    const headerIndex = rows.findIndex(row => row[0].replace(/^\uFEFF/, "") === "elapsed_ms" && row.includes("weight_lbs"));
+    if (headerIndex < 0) { showError("Missing measurement header."); return false; }
+    for (const row of rows.slice(0, headerIndex)) {
+        const key = row[0].replace(/^\uFEFF/, "");
+        if (key === "patient_name") profile.name = row.slice(1).join(",");
+        if (key === "body_weight_lbs") {
+            const n = Number(row[1]);
+            if (Number.isFinite(n) && n > 0) profile.body = n;
+        }
+    }
+    profile.limit = profile.body ? profile.body * 0.15 : null;
+    const fields = rows[headerIndex].map(v => v.replace(/^\uFEFF/, "").replace("left)engaged", "left_engaged"));
+    const records = rows.slice(headerIndex + 1).map(row => Object.fromEntries(fields.map((key,i) => [key,row[i]])));
+    const sensor = v => v === "1" ? 1 : v === "0" ? 0 : null;
 
     const parsedMeasurements = [];
 
@@ -184,7 +176,7 @@ function processCSV(results) {
     let session = 1;
     let skippedRows = 0;
 
-    results.data.forEach(row => {
+    records.forEach(row => {
 
         const rawTime = String(
             row.elapsed_ms ?? ""
@@ -218,7 +210,7 @@ function processCSV(results) {
 
         if (
             previousTime !== null &&
-            elapsed < previousTime
+            elapsed <= previousTime
         ) {
 
             session++;
@@ -234,7 +226,9 @@ function processCSV(results) {
 
             weight_lbs: weight,
 
-            session: session
+            session: session,
+            left: sensor(row.left_engaged),
+            right: sensor(row.right_engaged)
 
         });
 
@@ -245,7 +239,7 @@ function processCSV(results) {
 
         showError("No valid measurements were found.");
 
-        return;
+        return false;
     }
 
     measurements = parsedMeasurements;
@@ -282,6 +276,7 @@ function processCSV(results) {
     emptyState.hidden = true;
 
     updateDashboard();
+    return true;
 }
 
 
@@ -484,6 +479,7 @@ function updateDashboard() {
     const stats = calculateStatistics();
 
     updateStatisticCards(stats);
+    updateNewStats();
 
     updateWeightChart();
 
@@ -706,6 +702,10 @@ function updateWeightChart() {
         });
     });
 
+    if (profile.limit !== null) {
+        const maxTime = filteredMeasurements.reduce((m,r) => Math.max(m,r.elapsed_seconds),0);
+        datasets.push({label:"Recommended limit",data:[{x:0,y:profile.limit},{x:maxTime,y:profile.limit}],borderColor:"#dc2626",borderDash:[6,5],pointRadius:0,fill:false});
+    }
     const ctx = document.getElementById("weightChart");
 
     weightChart = new Chart(ctx, {
@@ -735,7 +735,7 @@ function updateWeightChart() {
 
                 legend: {
 
-                    display: sessionGroups.size > 1,
+                    display: sessionGroups.size > 1 || profile.limit !== null,
 
                     position: "bottom",
 
@@ -1073,6 +1073,13 @@ function updateMeasurementsTable() {
 
         `;
 
+        const status = v => v === null ? "Unknown" : v ? "Engaged" : "Disengaged";
+        const over = profile.limit !== null && measurement.weight_lbs > profile.limit + 1e-9;
+        if (over) row.cells[3].classList.add("over-limit");
+        for (const value of [status(measurement.left),status(measurement.right),profile.limit === null ? "Unknown" : over ? "Over limit" : "Within limit"]) {
+            const cell = row.insertCell(); cell.textContent = value;
+            if (value === "Over limit") cell.classList.add("over-limit");
+        }
         table.appendChild(row);
     });
 
@@ -1224,4 +1231,31 @@ function showError(message) {
     analytics.hidden = true;
 
     emptyState.hidden = false;
+}
+
+function updateNewStats() {
+    const set = (id,value) => document.getElementById(id).textContent = value;
+    const data = filteredMeasurements;
+    const pct = (n,d) => d ? `${(100*n/d).toFixed(1)}%` : "N/A";
+    set("profileName",profile.name || "Not provided");
+    set("profileBody",profile.body ? `${profile.body.toFixed(1)} lbs` : "Not provided");
+    set("profileLimit",profile.limit === null ? "N/A" : `${profile.limit.toFixed(2)} lbs`);
+    const over = profile.limit === null ? null : data.filter(r=>r.weight_lbs > profile.limit + 1e-9).length;
+    set("withinLimit",over === null ? "N/A" : pct(data.length-over,data.length));
+    set("overLimit",over === null ? "N/A" : `${over} (${pct(over,data.length)})`);
+    const known = data.filter(r=>r.left !== null && r.right !== null);
+    const counts = [0,0,0,0];
+    known.forEach(r=>counts[r.left ? (r.right ? 0 : 2) : (r.right ? 1 : 3)]++);
+    set("bothEngaged",pct(counts[0],known.length));
+    for (const side of ["left","right"]) {
+        const valid = data.filter(r=>r[side] !== null);
+        set(side+"Rate",pct(valid.filter(r=>r[side]===1).length,valid.length));
+        let events=0;
+        for(let i=1;i<data.length;i++) if(data[i].session===data[i-1].session && data[i-1][side]===1 && data[i][side]===0) events++;
+        set(side+"Events",valid.length ? String(events) : "N/A");
+    }
+    set("sensorCoverage",`${known.length} of ${data.length} samples have both sensor states.`);
+    if(pressureChart) pressureChart.destroy();
+    pressureChart = null;
+    if(known.length) pressureChart = new Chart(document.getElementById("pressureChart"),{type:"doughnut",data:{labels:["Both engaged","Left disengaged only","Right disengaged only","Neither engaged"],datasets:[{data:counts,backgroundColor:["#16a34a","#f59e0b","#3b82f6","#94a3b8"]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}}});
 }

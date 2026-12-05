@@ -796,30 +796,7 @@ async function bleRetrieveCSV() {
             throw new Error("CSV parser is unavailable.");
         }
 
-        const results = Papa.parse(csvText, {
-
-            header: true,
-
-            skipEmptyLines: "greedy",
-
-            transformHeader: header =>
-                header.replace(/^\uFEFF/, "").trim()
-        });
-
-        const fields = results.meta.fields || [];
-
-        if (
-            !fields.includes("elapsed_ms") ||
-            !fields.includes("weight_lbs")
-        ) {
-
-            throw new Error("Unexpected CSV column names.");
-        }
-
-        if (results.errors.some(error => error.type === "Quotes")) {
-            throw new Error("Malformed CSV data.");
-        }
-
+        const results = Papa.parse(csvText, {header:false, skipEmptyLines:"greedy"});
         // Preserve the verified original bytes for downloading.
         bleReceivedCSV = fileBytes;
 
@@ -838,7 +815,8 @@ async function bleRetrieveCSV() {
          * manual CSV uploads.
          */
 
-        processCSV(results);
+        ++uploadId;
+        if (!processCSV(results)) throw new Error("CSV could not be displayed.");
 
         bleSetStatus(
             "CSV received and verified.",
