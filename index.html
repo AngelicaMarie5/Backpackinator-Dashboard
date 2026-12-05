@@ -3,8 +3,13 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>Backpack-Inator Dashboard</title>
 
@@ -22,6 +27,7 @@
 
     <!-- Bluetooth JavaScript -->
     <script src="bluetooth.js" defer></script>
+
 </head>
 
 <body>
@@ -31,15 +37,21 @@
     ================================================== -->
 
     <header class="header">
+
         <div class="header-content">
+
             <div>
                 <h1>Backpack-Inator</h1>
+
                 <p>Weight & Strap Analytics Dashboard</p>
             </div>
 
             <span class="version">v1.3</span>
+
         </div>
+
     </header>
+
 
     <main class="dashboard">
 
@@ -50,14 +62,18 @@
         <section class="panel">
 
             <div class="section-heading">
+
                 <div>
+
                     <h2>Bluetooth Connection</h2>
 
                     <p class="section-description">
                         Retrieve recorded weight measurements
                         directly from your Backpack-Inator.
                     </p>
+
                 </div>
+
             </div>
 
             <div class="ble-connection-card">
@@ -67,6 +83,7 @@
                 <div class="ble-device-info">
 
                     <div class="ble-device-icon">
+
                         <svg
                             width="28"
                             height="28"
@@ -79,14 +96,17 @@
                         >
                             <path d="m7 7 10 10-5 5V2l5 5L7 17"/>
                         </svg>
+
                     </div>
 
                     <div>
+
                         <h3>Backpack-Inator</h3>
 
                         <p id="bleStatus" class="ble-status">
                             Disconnected
                         </p>
+
                     </div>
 
                 </div>
@@ -126,6 +146,13 @@
                         Download CSV
                     </button>
 
+                    <button id="bleShare" class="ble-button ble-secondary" disabled>
+                        Save / Share CSV
+                    </button>
+                    <button id="bleCopy" class="ble-button ble-secondary" disabled>
+                        Copy CSV
+                    </button>
+
                 </div>
 
                 <!-- Transfer Statistics -->
@@ -133,21 +160,29 @@
                 <div class="ble-transfer-stats">
 
                     <div>
+
                         <span>Bytes Received</span>
+
                         <strong id="bleBytes">0</strong>
+
                     </div>
 
                     <div>
+
                         <span>Packets Received</span>
+
                         <strong id="blePackets">0</strong>
+
                     </div>
 
                 </div>
 
                 <p class="ble-help">
+
                     Stop recording on the backpack before
                     retrieving measurements. Use Bluefy on
                     iPhone or Chrome on Android.
+
                 </p>
 
             </div>
@@ -171,6 +206,7 @@
 
         </section>
 
+
         <!-- =============================================
              MANUAL CSV UPLOAD
         ============================================== -->
@@ -180,9 +216,11 @@
             <h2>Import Recorded Data</h2>
 
             <p class="section-description">
+
                 Alternatively, upload a CSV file containing
                 recorded weight measurements from the
                 Backpack-Inator.
+
             </p>
 
             <label for="csvFile" class="upload-area">
@@ -197,9 +235,13 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                 >
+
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+
                     <polyline points="17 8 12 3 7 8"/>
+
                     <line x1="12" y1="3" x2="12" y2="15"/>
+
                 </svg>
 
                 <strong>Choose CSV File</strong>
@@ -225,6 +267,7 @@
 
         </section>
 
+
         <!-- =============================================
              EMPTY STATE
         ============================================== -->
@@ -241,214 +284,32 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
             >
+
                 <path d="M3 3v18h18"/>
+
                 <path d="m7 14 4-4 4 4 6-6"/>
+
             </svg>
 
             <h2>No Recorded Data</h2>
 
             <p>
+
                 Connect to your Backpack-Inator or upload
                 a CSV file to visualize recorded weight
                 measurements.
+
             </p>
 
         </section>
+
 
         <!-- =============================================
              ANALYTICS DASHBOARD
         ============================================== -->
 
-        <div id="analytics" hidden>
+        <div id="analytics" hidden><section class="panel"><h2>User Profile</h2><p class="section-description">Current exported profile; applied to all selected recordings.</p><div class="stats-grid"><div class="stat-card"><span class="stat-label">Name</span><strong class="stat-value" id="profileName">—</strong></div><div class="stat-card"><span class="stat-label">Body weight</span><strong class="stat-value" id="profileBody">—</strong></div><div class="stat-card"><span class="stat-label">Recommended limit (15%)</span><strong class="stat-value" id="profileLimit">—</strong></div></div></section><section class="panel"><h2>Weight Compliance</h2><div class="stats-grid"><div class="stat-card"><span class="stat-label">Within limit</span><strong class="stat-value" id="withinLimit">—</strong></div><div class="stat-card"><span class="stat-label">Over limit</span><strong class="stat-value" id="overLimit">—</strong></div></div></section><section class="panel"><h2>Strap Engagement</h2><p class="section-description">Sample-based engagement rates and observed engaged-to-disengaged transitions, not motor counts.</p><div class="stats-grid"><div class="stat-card"><span class="stat-label">Both engaged</span><strong class="stat-value" id="bothEngaged">—</strong></div><div class="stat-card"><span class="stat-label">Left engagement</span><strong class="stat-value" id="leftRate">—</strong></div><div class="stat-card"><span class="stat-label">Right engagement</span><strong class="stat-value" id="rightRate">—</strong></div><div class="stat-card"><span class="stat-label">Left disengagement events</span><strong class="stat-value" id="leftEvents">—</strong></div><div class="stat-card"><span class="stat-label">Right disengagement events</span><strong class="stat-value" id="rightEvents">—</strong></div></div><p id="sensorCoverage"></p><div class="chart-container"><canvas id="pressureChart"></canvas></div></section>
 
-            <!-- =========================================
-                 USER PROFILE
-            ========================================== -->
-
-            <section class="panel">
-
-                <h2>User Profile</h2>
-
-                <p class="section-description">
-                    Current exported profile; applied to
-                    all selected recordings.
-                </p>
-
-                <div class="stats-grid">
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Name
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="profileName"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Body weight
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="profileBody"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Recommended limit (15%)
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="profileLimit"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                </div>
-
-            </section>
-
-            <!-- =========================================
-                 WEIGHT COMPLIANCE
-            ========================================== -->
-
-            <section class="panel">
-
-                <h2>Weight Compliance</h2>
-
-                <div class="stats-grid">
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Within limit
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="withinLimit"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Over limit
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="overLimit"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                </div>
-
-            </section>
-
-            <!-- =========================================
-                 STRAP ENGAGEMENT
-            ========================================== -->
-
-            <section class="panel">
-
-                <h2>Strap Engagement</h2>
-
-                <p class="section-description">
-                    Sample-based engagement rates and observed
-                    engaged-to-disengaged transitions, not
-                    motor counts.
-                </p>
-
-                <div class="stats-grid">
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Both engaged
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="bothEngaged"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Left engagement
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="leftRate"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Right engagement
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="rightRate"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Left disengagement events
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="leftEvents"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">
-                            Right disengagement events
-                        </span>
-
-                        <strong
-                            class="stat-value"
-                            id="rightEvents"
-                        >
-                            —
-                        </strong>
-                    </div>
-
-                </div>
-
-                <p id="sensorCoverage"></p>
-
-                <div class="chart-container">
-                    <canvas id="pressureChart"></canvas>
-                </div>
-
-            </section>
 
             <!-- =========================================
                  WEIGHT STATISTICS
@@ -459,12 +320,16 @@
                 <div class="section-heading">
 
                     <div>
+
                         <h2>Weight Statistics</h2>
 
                         <p class="section-description">
+
                             Summary of recorded backpack
                             weight measurements.
+
                         </p>
+
                     </div>
 
                     <!-- Session Filter -->
@@ -476,9 +341,11 @@
                         </label>
 
                         <select id="sessionFilter">
+
                             <option value="all">
                                 All Sessions
                             </option>
+
                         </select>
 
                     </div>
@@ -617,6 +484,7 @@
 
             </section>
 
+
             <!-- =========================================
                  GRAPHS
             ========================================== -->
@@ -630,12 +498,16 @@
                     <h2>Weight Over Time</h2>
 
                     <p class="section-description">
+
                         Recorded backpack weight throughout
                         the selected recording sessions.
+
                     </p>
 
                     <div class="chart-container">
+
                         <canvas id="weightChart"></canvas>
+
                     </div>
 
                 </section>
@@ -647,17 +519,22 @@
                     <h2>Weight Distribution</h2>
 
                     <p class="section-description">
+
                         Frequency of recorded measurements
                         across different weight ranges.
+
                     </p>
 
                     <div class="chart-container">
+
                         <canvas id="distributionChart"></canvas>
+
                     </div>
 
                 </section>
 
             </div>
+
 
             <!-- =========================================
                  RAW MEASUREMENTS TABLE
@@ -668,8 +545,10 @@
                 <h2>Recorded Measurements</h2>
 
                 <p class="section-description">
+
                     Individual weight measurements recorded
                     by the Backpack-Inator.
+
                 </p>
 
                 <div class="table-container">
@@ -677,18 +556,23 @@
                     <table>
 
                         <thead>
+
                             <tr>
+
                                 <th>#</th>
+
                                 <th>Session</th>
+
                                 <th>Elapsed Time</th>
-                                <th>Weight (lbs)</th>
-                                <th>Left strap</th>
-                                <th>Right strap</th>
-                                <th>Weight status</th>
+
+                                <th>Weight (lbs)</th><th>Left strap</th><th>Right strap</th><th>Weight status</th>
+
                             </tr>
+
                         </thead>
 
                         <tbody id="measurementsTable">
+
                         </tbody>
 
                     </table>
@@ -699,7 +583,10 @@
 
                 <div class="pagination">
 
-                    <button id="previousPage" disabled>
+                    <button
+                        id="previousPage"
+                        disabled
+                    >
                         Previous
                     </button>
 
@@ -707,7 +594,10 @@
                         Page 1 of 1
                     </span>
 
-                    <button id="nextPage" disabled>
+                    <button
+                        id="nextPage"
+                        disabled
+                    >
                         Next
                     </button>
 
@@ -718,6 +608,7 @@
         </div>
 
     </main>
+
 
     <!-- =================================================
          FOOTER
@@ -730,9 +621,11 @@
         </p>
 
         <p>
+
             All measurements are processed locally
             on your device. No recorded data is
             uploaded to a server.
+
         </p>
 
     </footer>

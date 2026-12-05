@@ -715,3 +715,24 @@ footer p {
 
 .over-limit { background: #fee2e2 !important; color: #991b1b !important; font-weight: 700; }
 #profileName { overflow-wrap: anywhere; }
+
+/* Disconnect Bluetooth button */
+#bleDisconnect {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: 1px solid #dc2626;
+}
+
+/* Hover effect */
+#bleDisconnect:hover:not(:disabled) {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+}
+
+/* Disabled state */
+#bleDisconnect:disabled {
+    background-color: #fecaca;
+    color: #ffffff;
+    border-color: #fecaca;
+    cursor: not-allowed;
+}

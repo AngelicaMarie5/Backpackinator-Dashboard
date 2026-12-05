@@ -63,6 +63,12 @@ document.addEventListener("DOMContentLoaded", () => {
         .getElementById("bleDownload")
         .addEventListener("click", bleDownloadCSV);
 
+    document.getElementById("bleShare").addEventListener("click", bleShareCSV);
+    document.getElementById("bleCopy").addEventListener("click", bleCopyCSV);
+    bleLog(`Web Share API available: ${typeof navigator.share === "function"}`);
+    bleLog(`Clipboard API available: ${typeof navigator.clipboard?.writeText === "function"}`);
+
+
     document
         .getElementById("bleClearLog")
         .addEventListener("click", () => {
@@ -132,8 +138,10 @@ function bleUpdateButtons() {
     document.getElementById("bleRetrieve").disabled =
         !bleConnected || bleTransferring;
 
-    document.getElementById("bleDownload").disabled =
-        !bleReceivedCSV;
+    const exportDisabled = !bleReceivedCSV || bleTransferring;
+    for (const id of ["bleDownload", "bleShare", "bleCopy"]) {
+        document.getElementById(id).disabled = exportDisabled;
+    }
 }
 
 function bleUpdateProgress() {
@@ -917,4 +925,73 @@ function bleDownloadCSV() {
     }, 30000);
 
     bleLog("CSV download requested.");
+}
+
+/* SAVE / SHARE CSV */
+async function bleShareCSV() {
+    if (!bleReceivedCSV || bleTransferring) return;
+    bleLog("CSV share requested.");
+    if (typeof navigator.share !== "function") {
+        bleLog("Web Share API unavailable.");
+        alert("File sharing unavailable. Please use Copy CSV.");
+        return;
+    }
+    try {
+        const file = new File([bleReceivedCSV], "backpackinator_weights.csv", {type: "text/csv"});
+        const data = {files: [file]};
+        bleLog(`CSV file size: ${file.size} bytes`);
+        if (typeof navigator.canShare === "function") {
+            const supported = navigator.canShare(data);
+            bleLog(`CSV file sharing supported: ${supported}`);
+            if (!supported) {
+                alert("CSV file sharing unavailable. Please use Copy CSV.");
+                return;
+            }
+        }
+        await navigator.share(data);
+        bleLog("CSV share operation completed.");
+    } catch (error) {
+        bleLog(`Share error: ${error.name}: ${error.message}`);
+        if (error.name !== "AbortError") alert("Unable to share CSV. Please use Copy CSV.");
+    }
+}
+
+/* COPY CSV */
+async function bleCopyCSV() {
+    if (!bleReceivedCSV || bleTransferring) return;
+    const csvText = BLE_DECODER.decode(bleReceivedCSV);
+    bleLog(`CSV copy requested: ${csvText.length} characters.`);
+    if (typeof navigator.clipboard?.writeText === "function") {
+        try {
+            await navigator.clipboard.writeText(csvText);
+            bleCopySuccess();
+            return;
+        } catch (error) {
+            bleLog(`Clipboard API failed: ${error.message}`);
+        }
+    }
+    const area = document.createElement("textarea");
+    area.value = csvText;
+    area.readOnly = true;
+    area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;";
+    document.body.appendChild(area);
+    try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, csvText.length);
+        if (!document.execCommand("copy")) throw new Error("Copy command rejected.");
+        bleCopySuccess();
+    } catch (error) {
+        bleLog(`Legacy copy failed: ${error.message}`);
+        alert("Unable to copy CSV in this browser.");
+    } finally {
+        area.remove();
+    }
+}
+
+function bleCopySuccess() {
+    const button = document.getElementById("bleCopy");
+    button.textContent = "Copied!";
+    bleLog("CSV successfully copied to clipboard.");
+    setTimeout(() => { button.textContent = "Copy CSV"; }, 2500);
 }
